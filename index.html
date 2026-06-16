@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hermes AI">
+<meta name="theme-color" content="#6C5CE7">
+<meta name="description" content="Sistem Manajemen Kredit dengan AI Chatbot">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.svg">
+<title>Hermes AI Credit System</title>
+<style>
+/* ===== RESET & ROOT ===== */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --primary:#6C5CE7;--primary-dark:#5A4BD1;--primary-light:#A29BFE;
+  --accent:#00CEC9;--accent-dark:#00B5B0;
+  --success:#00B894;--warning:#FDCB6E;--danger:#E17055;--danger-dark:#D63031;
+  --bg:#0F0F1A;--bg-card:#1A1A2E;--bg-card2:#16213E;--bg-input:#0A0A15;
+  --text:#EAEAEA;--text-secondary:#8892B0;--border:#2D2D44;
+  --shadow:0 4px 20px rgba(0,0,0,0.3);--radius:12px;--radius-sm:8px;
+  --header-h:56px;--bottomnav-h:64px;--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html{height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--text);height:100%;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+
+/* ===== HEADER ===== */
+.header{
+  background:linear-gradient(135deg,var(--bg-card),var(--bg-card2));
+  border-bottom:1px solid var(--border);
+  padding:0 16px;
+  height:var(--header-h);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  flex-shrink:0;
+  padding-top:env(safe-area-inset-top,0px);
+}
+.header-left{display:flex;align-items:center;gap:10px}
+.logo-icon{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:bold;color:#fff;flex-shrink:0
+}
+.header-title{font-size:16px;font-weight:700;background:linear-gradient(135deg,var(--primary-light),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.2}
+.header-subtitle{font-size:10px;color:var(--text-secondary)}
+.header-right{display:flex;align-items:center;gap:6px}
+.header-time{font-size:11px;color:var(--text-secondary);display:none}
+.btn-icon{width:34px;height:34px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .2s}
+.btn-icon:hover,.btn-icon:active{background:rgba(108,92,231,0.15);border-color:var(--primary);color:var(--primary-light)}
+
+/* ===== INSTALL BANNER ===== */
+#installBanner{
+  display:none;background:linear-gradient(135deg,var(--primary),var(--accent-dark));
+  padding:10px 16px;flex-shrink:0;
+  display:flex;align-items:center;gap:10px;
+}
+#installBanner.show{display:flex}
+#installBanner p{flex:1;font-size:12px;font-weight:600;color:#fff}
+.btn-install{padding:6px 14px;background:rgba(255,255,255,0.25);border:1px solid rgba(255,255,255,0.4);border-radius:20px;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.btn-install-close{background:none;border:none;color:rgba(255,255,255,0.7);font-size:18px;cursor:pointer;padding:0 4px}
+
+/* ===== DESKTOP NAV TABS (top) ===== */
+.nav-tabs{
+  display:flex;background:var(--bg-card);
+  border-bottom:1px solid var(--border);
+  overflow-x:auto;flex-shrink:0;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{
+  padding:12px 18px;font-size:13px;font-weight:600;
+  color:var(--text-secondary);cursor:pointer;
+  border-bottom:3px solid transparent;transition:all .2s;
+  white-space:nowrap;display:flex;align-items:center;gap:5px;
+}
+.nav-tab:hover{color:var(--primary-light)}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,206,201,0.05)}
+
+/* ===== BOTTOM NAV (mobile) ===== */
+.bottom-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:var(--bg-card);
+  border-top:1px solid var(--border);
+  height:calc(var(--bottomnav-h) + var(--safe-bottom));
+  padding-bottom:var(--safe-bottom);
+  grid-template-columns:repeat(7,1fr);
+  box-shadow:0 -4px 20px rgba(0,0,0,0.3);
+}
+.bnav-item{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;cursor:pointer;transition:all .2s;
+  padding:8px 2px;
+  -webkit-tap-highlight-color:transparent;
+}
+.bnav-item .bnav-icon{font-size:20px;transition:transform .2s}
+.bnav-item .bnav-label{font-size:9px;font-weight:600;color:var(--text-secondary);transition:color .2s;line-height:1}
+.bnav-item.active .bnav-icon{transform:translateY(-2px)}
+.bnav-item.active .bnav-label{color:var(--accent)}
+.bnav-fab{
+  position:fixed;bottom:calc(var(--bottomnav-h) + var(--safe-bottom) + 12px);
+  right:16px;z-index:201;
+  width:52px;height:52px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  border:none;border-radius:50%;color:#fff;font-size:22px;
+  cursor:pointer;display:none;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(108,92,231,0.5);transition:transform .2s;
+}
+.bnav-fab:active{transform:scale(0.92)}
+
+/* ===== MAIN SCROLL AREA ===== */
+.page-wrap{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
+}
+.main-content{max-width:1200px;margin:0 auto;padding:16px}
+
+/* ===== TAB CONTENT ===== */
+.tab-content{display:none}
+.tab-content.active{display:block;animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== CARDS ===== */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.card-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-title-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+
+/* ===== STATS GRID ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;opacity:.08}
+.stat-card.purple::after{background:var(--primary)}.stat-card.green::after{background:var(--success)}.stat-card.cyan::after{background:var(--accent)}.stat-card.orange::after{background:var(--warning)}.stat-card.red::after{background:var(--danger)}
+.stat-label{font-size:10px;color:var(--text-secondary);text-transform:uppercase;margin-bottom:4px;font-weight:600}
+.stat-value{font-size:22px;font-weight:800}
+.stat-card.purple .stat-value{color:var(--primary-light)}.stat-card.green .stat-value{color:var(--success)}.stat-card.cyan .stat-value{color:var(--accent)}.stat-card.orange .stat-value{color:var(--warning)}.stat-card.red .stat-value{color:var(--danger)}
+.stat-sub{font-size:10px;margin-top:3px;color:var(--text-secondary)}
+
+/* ===== BUTTONS ===== */
+.btn{padding:9px 16px;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;text-decoration:none;user-select:none}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}
+.btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{background:var(--accent-dark)}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:var(--danger-dark)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}.btn-outline:hover{border-color:var(--primary);color:var(--primary-light)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-wa{background:#25D366;color:#fff}
+.btn-block{width:100%;justify-content:center}
+
+/* ===== SEARCH ===== */
+.search-container{position:relative;margin-bottom:16px}
+.search-input{width:100%;padding:12px 16px 12px 44px;background:var(--bg-input);border:2px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:15px;transition:border-color .2s;-webkit-appearance:none}
+.search-input:focus{outline:none;border-color:var(--primary)}
+.search-input::placeholder{color:var(--text-secondary)}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-secondary);font-size:16px}
+.search-filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.filter-chip{padding:5px 12px;background:var(--bg-card2);border:1px solid var(--border);border-radius:20px;font-size:12px;color:var(--text-secondary);cursor:pointer;transition:all .2s;user-select:none}
+.filter-chip.active,.filter-chip:active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* ===== PRODUCTS ===== */
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.product-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;transition:all .2s;cursor:pointer;position:relative;overflow:hidden}
+.product-card:active{border-color:var(--primary);transform:scale(0.98)}
+.product-badge{position:absolute;top:10px;right:10px;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:700}
+.badge-samsung{background:#1428A0;color:#fff}.badge-xiaomi{background:#FF6900;color:#fff}.badge-realme{background:#FFC915;color:#000}.badge-infinix{background:linear-gradient(135deg,#FF6B35,#F7C948);color:#000}.badge-motorola{background:#000;color:#fff}
+.product-name{font-size:14px;font-weight:700;margin-bottom:3px;padding-right:65px;line-height:1.3}
+.product-brand{font-size:10px;color:var(--accent);font-weight:700;text-transform:uppercase;margin-bottom:6px}
+.product-price{font-size:17px;font-weight:800;color:var(--primary-light);margin-bottom:6px}
+.product-price-original{font-size:11px;color:var(--text-secondary);text-decoration:line-through;margin-left:5px}
+.product-specs{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px}
+.spec-tag{padding:2px 6px;background:var(--bg-input);border:1px solid var(--border);border-radius:4px;font-size:10px;color:var(--text-secondary)}
+.product-rating{font-size:12px;color:var(--warning)}
+.product-stock{font-size:10px;color:var(--success);margin-top:3px}
+.product-actions{margin-top:10px}
+
+/* ===== FORMS ===== */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:5px}
+.form-input,.form-select,.form-textarea{
+  width:100%;padding:11px 13px;background:var(--bg-input);
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  color:var(--text);font-size:14px;transition:border-color .2s;-webkit-appearance:none;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--primary)}
+.form-textarea{resize:vertical;min-height:70px;font-family:inherit}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* ===== TABLES ===== */
+.table-wrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius-sm)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:500px}
+thead th{background:var(--bg-input);padding:10px 12px;text-align:left;font-weight:700;font-size:11px;color:var(--text-secondary);text-transform:uppercase;border-bottom:2px solid var(--border);white-space:nowrap}
+tbody td{padding:10px 12px;border-bottom:1px solid rgba(45,45,68,0.5);color:var(--text);vertical-align:middle}
+tbody tr:hover{background:rgba(108,92,231,0.04)}
+
+/* ===== STATUS BADGES ===== */
+.status{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block;white-space:nowrap}
+.status-lunas{background:rgba(0,184,148,0.15);color:var(--success)}
+.status-belunas{background:rgba(225,112,85,0.15);color:var(--danger)}
+.status-jatuh-tempo{background:rgba(253,203,110,0.2);color:var(--warning)}
+.status-aktif{background:rgba(0,206,201,0.15);color:var(--accent)}
+
+/* ===== MODALS ===== */
+.modal-overlay{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.75);z-index:500;
+  display:none;align-items:flex-end;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:20px 20px 0 0;
+  width:100%;max-width:640px;
+  max-height:90vh;overflow-y:auto;
+  animation:slideUp .3s cubic-bezier(0.34,1.56,0.64,1);
+  -webkit-overflow-scrolling:touch;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(100px)}to{opacity:1;transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 0;flex-shrink:0}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg-card);z-index:2}
+.modal-header h3{font-size:16px;font-weight:700}
+.modal-close{background:none;border:none;color:var(--text-secondary);font-size:22px;cursor:pointer;line-height:1;padding:4px}
+.modal-body{padding:16px 20px}
+.modal-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--bg-card);z-index:2;padding-bottom:calc(12px + var(--safe-bottom))}
+
+/* ===== CHATBOT ===== */
+.chatbot-window{
+  position:fixed;z-index:400;
+  display:none;flex-direction:column;overflow:hidden;
+  background:var(--bg-card);border:1px solid var(--border);
+  box-shadow:0 10px 40px rgba(0,0,0,0.5);
+}
+.chatbot-window.open{display:flex;animation:chatIn .3s}
+@keyframes chatIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.chatbot-header{background:linear-gradient(135deg,var(--primary),var(--accent-dark));padding:12px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.chatbot-avatar{width:36px;height:36px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.chatbot-header-info{flex:1}
+.chatbot-header-name{font-weight:700;font-size:14px}
+.chatbot-header-status{font-size:10px;color:rgba(255,255,255,0.75);display:flex;align-items:center;gap:4px}
+.online-dot{width:6px;height:6px;background:#00ff88;border-radius:50%;display:inline-block}
+.chatbot-close{background:none;border:none;color:rgba(255,255,255,0.7);font-size:20px;cursor:pointer;padding:0 4px}
+.chatbot-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.chat-msg{max-width:85%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.5;animation:msgIn .2s}
+@keyframes msgIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.chat-msg.bot{background:var(--bg-input);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px}
+.chat-msg.user{background:var(--primary);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chat-msg-time{font-size:9px;color:var(--text-secondary);margin-top:4px}
+.chat-msg.user .chat-msg-time{color:rgba(255,255,255,0.6)}
+.quick-reply{padding:5px 10px;background:rgba(108,92,231,0.1);border:1px solid var(--primary);border-radius:16px;font-size:11px;color:var(--primary-light);cursor:pointer;transition:all .2s;user-select:none}
+.quick-reply:active{background:var(--primary);color:#fff}
+.chatbot-input-area{padding:10px 12px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+.chatbot-input{flex:1;padding:9px 14px;background:var(--bg-input);border:1.5px solid var(--border);border-radius:24px;color:var(--text);font-size:13px;font-family:inherit}
+.chatbot-input:focus{outline:none;border-color:var(--primary)}
+.chatbot-send{width:38px;height:38px;background:var(--primary);border:none;border-radius:50%;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.typing-indicator{display:flex;gap:4px;padding:8px 12px}
+.typing-dot{width:6px;height:6px;background:var(--text-secondary);border-radius:50%;animation:typing 1.4s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* ===== TOAST ===== */
+.toast-container{position:fixed;top:calc(var(--header-h) + 8px);right:16px;z-index:9999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;color:#fff;animation:toastIn .3s;box-shadow:var(--shadow);max-width:300px}
+.toast-success{background:var(--success)}.toast-error{background:var(--danger)}.toast-info{background:var(--primary)}.toast-warning{background:var(--warning);color:#000}
+@keyframes toastIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+
+/* ===== EMPTY STATE ===== */
+.empty-state{text-align:center;padding:50px 20px;color:var(--text-secondary)}
+.empty-state-icon{font-size:44px;margin-bottom:10px;opacity:.4}
+.empty-state h3{font-size:15px;margin-bottom:6px;color:var(--text)}
+.empty-state p{font-size:13px}
+
+/* ===== BILLING CARD ===== */
+.billing-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.billing-info{flex:1;min-width:0}
+.billing-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.billing-detail{font-size:11px;color:var(--text-secondary);margin-top:2px}
+
+/* ===== CALC CARD ===== */
+.calc-card{background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-top:6px}
+
+/* ===== PAGE HEADER ROW ===== */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.page-header h2{font-size:17px;font-weight:700}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* ===== DESKTOP (≥768px) ===== */
+@media(min-width:768px){
+  :root{--header-h:60px}
+  .header{padding:0 24px}
+  .header-time{display:block}
+  .header-title{font-size:18px}
+  .logo-icon{width:42px;height:42px;font-size:20px}
+  .nav-tabs{display:flex}
+  .bottom-nav,.bnav-fab{display:none !important}
+  .main-content{padding:20px 24px}
+  .page-wrap{padding-bottom:0}
+  .modal-overlay{align-items:center}
+  .modal{border-radius:16px;max-height:85vh}
+  .chatbot-window{
+    bottom:24px;right:24px;
+    width:380px;height:560px;border-radius:16px;
+  }
+  .chatbot-toggle-desktop{
+    position:fixed;bottom:24px;right:24px;z-index:400;
+    width:56px;height:56px;
+    background:linear-gradient(135deg,var(--primary),var(--accent));
+    border:none;border-radius:50%;color:#fff;font-size:24px;
+    cursor:pointer;box-shadow:0 4px 20px rgba(108,92,231,0.5);
+    display:flex;align-items:center;justify-content:center;transition:transform .2s;
+  }
+  .chatbot-toggle-desktop:hover{transform:scale(1.08)}
+  .stats-grid{grid-template-columns:repeat(5,1fr)}
+  .form-row-3{grid-template-columns:1fr 1fr 1fr}
+}
+
+/* ===== MOBILE (<768px) ===== */
+@media(max-width:767px){
+  .nav-tabs{display:none}
+  .bottom-nav{display:grid}
+  .bnav-fab{display:flex}
+  .page-wrap{padding-bottom:calc(var(--bottomnav-h) + var(--safe-bottom) + 8px)}
+  .product-grid{grid-template-columns:1fr 1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .form-row-3{grid-template-columns:1fr 1fr}
+  .chatbot-toggle-desktop{display:none !important}
+  .chatbot-window{
+    bottom:calc(var(--bottomnav-h) + var(--safe-bottom) + 10px);
+    left:10px;right:10px;
+    height:calc(100vh - var(--header-h) - var(--bottomnav-h) - 40px);
+    border-radius:16px;
+    max-height:520px;
+  }
+  .header-subtitle{display:none}
+  .table-wrapper table{min-width:520px}
+  .modal-footer{gap:6px}
+}
+@media(max-width:400px){
+  .product-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .form-row{grid-template-columns:1fr}
+  .form-row-3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-icon">H</div>
+    <div>
+      <div class="header-title">Hermes AI</div>
+      <div class="header-subtitle">Credit System</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-time" id="headerTime"></div>
+    <button class="btn-icon" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+    <button class="btn-icon" onclick="exportData()" title="Backup">💾</button>
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div id="installBanner">
+  <p>📱 Install Hermes AI sebagai app!</p>
+  <button class="btn-install" id="btnInstall">Install</button>
+  <button class="btn-install-close" onclick="dismissInstall()">✕</button>
+</div>
+
+<!-- DESKTOP NAV TABS -->
+<div class="nav-tabs">
+  <div class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</div>
+  <div class="nav-tab" data-tab="search" onclick="switchTab('search')">🔍 Produk</div>
+  <div class="nav-tab" data-tab="customers" onclick="switchTab('customers')">👥 Nasabah</div>
+  <div class="nav-tab" data-tab="credit" onclick="switchTab('credit')">💰 Kredit</div>
+  <div class="nav-tab" data-tab="transactions" onclick="switchTab('transactions')">📈 Transaksi</div>
+  <div class="nav-tab" data-tab="billing" onclick="switchTab('billing')">📧 Penagihan</div>
+  <div class="nav-tab" data-tab="settings" onclick="switchTab('settings')">⚙ Setting</div>
+</div>
+
+<!-- SCROLLABLE CONTENT -->
+<div class="page-wrap" id="pageWrap">
+<div class="main-content">
+
+  <!-- DASHBOARD -->
+  <div class="tab-content active" id="tab-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card purple"><div class="stat-label">Nasabah</div><div class="stat-value" id="statCustomers">0</div><div class="stat-sub" id="statCustomersSub">Total</div></div>
+      <div class="stat-card green"><div class="stat-label">Kredit Aktif</div><div class="stat-value" id="statActive">0</div><div class="stat-sub" id="statActiveNilai">Rp 0</div></div>
+      <div class="stat-card cyan"><div class="stat-label">Lunas</div><div class="stat-value" id="statLunas">0</div><div class="stat-sub" id="statLunasNilai">Rp 0</div></div>
+      <div class="stat-card orange"><div class="stat-label">Jatuh Tempo</div><div class="stat-value" id="statJatuhTempo">0</div><div class="stat-sub" id="statJatuhNilai">Rp 0</div></div>
+      <div class="stat-card red"><div class="stat-label">Belum Bayar</div><div class="stat-value" id="statBelum">0</div><div class="stat-sub" id="statBelumNilai">Rp 0</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-title-icon">💸</div>Transaksi Terakhir</div></div>
+      <div class="table-wrapper"><table><thead><tr><th>Tanggal</th><th>Nasabah</th><th>Jenis</th><th>Jumlah</th></tr></thead><tbody id="tblRecentTransactions"></tbody></table></div>
+      <div class="empty-state" id="emptyRecent" style="display:none"><div class="empty-state-icon">💸</div><h3>Belum Ada Transaksi</h3></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-title-icon">⏰</div>Jatuh Tempo 7 Hari</div></div>
+      <div class="table-wrapper"><table><thead><tr><th>Nasabah</th><th>No. Kredit</th><th>Tempo</th><th>Angsuran</th><th></th></tr></thead><tbody id="tblDueSoon"></tbody></table></div>
+      <div class="empty-state" id="emptyDueSoon" style="display:none"><div class="empty-state-icon">✅</div><h3>Tidak Ada Jatuh Tempo</h3></div>
+    </div>
+  </div>
+
+  <!-- SEARCH/PRODUK -->
+  <div class="tab-content" id="tab-search">
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="search" class="search-input" id="searchInput" placeholder="Cari HP: Samsung, Xiaomi, 5G..." oninput="filterProducts()">
+    </div>
+    <div class="search-filters">
+      <div class="filter-chip active" data-filter="all" onclick="setFilter('all')">Semua</div>
+      <div class="filter-chip" data-filter="samsung" onclick="setFilter('samsung')">Samsung</div>
+      <div class="filter-chip" data-filter="xiaomi" onclick="setFilter('xiaomi')">Xiaomi</div>
+      <div class="filter-chip" data-filter="realme" onclick="setFilter('realme')">realme</div>
+      <div class="filter-chip" data-filter="infinix" onclick="setFilter('infinix')">Infinix</div>
+      <div class="filter-chip" data-filter="motorola" onclick="setFilter('motorola')">Motorola</div>
+      <div class="filter-chip" data-filter="2juta" onclick="setFilter('2juta')">&lt; 2 Juta</div>
+      <div class="filter-chip" data-filter="2-3juta" onclick="setFilter('2-3juta')">2–3 Juta</div>
+      <div class="filter-chip" data-filter="5g" onclick="setFilter('5g')">5G</div>
+      <div class="filter-chip" data-filter="gaming" onclick="setFilter('gaming')">Gaming</div>
+    </div>
+    <br>
+    <div class="product-grid" id="productGrid"></div>
+    <div class="empty-state" id="emptySearch" style="display:none"><div class="empty-state-icon">🔍</div><h3>Produk Tidak Ditemukan</h3></div>
+  </div>
+
+  <!-- NASABAH -->
+  <div class="tab-content" id="tab-customers">
+    <div class="page-header">
+      <h2>Daftar Nasabah</h2>
+      <button class="btn btn-primary" onclick="openModal('modalCustomer')">+ Tambah</button>
+    </div>
+    <div style="position:relative;margin-bottom:14px">
+      <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-secondary)">🔍</span>
+      <input type="search" class="search-input" id="searchCustomer" style="padding-left:44px" placeholder="Cari nasabah..." oninput="filterCustomers()">
+    </div>
+    <div class="table-wrapper">
+      <table><thead><tr><th>#</th><th>Nama</th><th>Telepon</th><th>Alamat</th><th>Aksi</th></tr></thead><tbody id="tblCustomers"></tbody></table>
+    </div>
+    <div class="empty-state" id="emptyCustomers" style="display:none"><div class="empty-state-icon">👥</div><h3>Belum Ada Nasabah</h3><p>Tap "+ Tambah" untuk mendaftarkan nasabah baru</p></div>
+  </div>
+
+  <!-- KREDIT -->
+  <div class="tab-content" id="tab-credit">
+    <div class="page-header">
+      <h2>Data Kredit</h2>
+      <button class="btn btn-primary" onclick="openModal('modalCredit')">+ Buat Kredit</button>
+    </div>
+    <div class="table-wrapper">
+      <table><thead><tr><th>No. Kredit</th><th>Nasabah</th><th>Produk</th><th>Harga</th><th>Sisa</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tblCredit"></tbody></table>
+    </div>
+    <div class="empty-state" id="emptyCredit" style="display:none"><div class="empty-state-icon">💰</div><h3>Belum Ada Kredit</h3><p>Buat kredit baru setelah mendaftarkan nasabah</p></div>
+  </div>
+
+  <!-- TRANSAKSI -->
+  <div class="tab-content" id="tab-transactions">
+    <div class="page-header">
+      <h2>Riwayat Transaksi</h2>
+      <button class="btn btn-accent" onclick="openModal('modalTransaction')">+ Catat</button>
+    </div>
+    <div class="table-wrapper">
+      <table><thead><tr><th>Tanggal</th><th>No. Kredit</th><th>Nasabah</th><th>Jenis</th><th>Jumlah</th><th>Ket</th><th>Aksi</th></tr></thead><tbody id="tblTransactions"></tbody></table>
+    </div>
+    <div class="empty-state" id="emptyTransactions" style="display:none"><div class="empty-state-icon">📈</div><h3>Belum Ada Transaksi</h3></div>
+  </div>
+
+  <!-- PENAGIHAN -->
+  <div class="tab-content" id="tab-billing">
+    <div class="page-header">
+      <h2>Penagihan WA</h2>
+      <button class="btn btn-wa btn-sm" onclick="kirimSemuaPenagihan()">📧 Massal</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-title-icon">📝</div>Template Pesan</div></div>
+      <div class="form-group">
+        <textarea class="form-textarea" id="billingTemplate" rows="4">Kepada Yth. {{NAMA}}, Kredit {{NO_KREDIT}} produk {{PRODUK}} sisa {{SISA}}, tempo {{TANGGAL_TEMPO}}. Mohon segera bayar. {{NAMA_PENGIRIM}} - {{NAMA_TOKO}}</textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nama Pengirim</label><input type="text" class="form-input" id="billingSenderName" value="Admin"></div>
+        <div class="form-group"><label class="form-label">Nama Toko</label><input type="text" class="form-input" id="billingStoreName" value="Toko Kredit"></div>
+      </div>
+    </div>
+    <div id="billingList"></div>
+    <div class="empty-state" id="emptyBilling" style="display:none"><div class="empty-state-icon">✅</div><h3>Tidak Ada Tagihan</h3><p>Semua nasabah sudah lunas</p></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="tab-content" id="tab-settings">
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-title-icon">⚙</div>Pengaturan Toko</div></div>
+      <div class="form-group"><label class="form-label">Nama Toko</label><input type="text" class="form-input" id="setStoreName"></div>
+      <div class="form-group"><label class="form-label">Alamat</label><textarea class="form-textarea" id="setStoreAddress" rows="2"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Telepon</label><input type="text" class="form-input" id="setStorePhone"></div>
+        <div class="form-group"><label class="form-label">Bunga Default %</label><input type="number" class="form-input" id="setInterestRate" value="10"></div>
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">💾 Simpan</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-title-icon">💾</div>Backup & Restore</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-accent" onclick="exportData()">📂 Export JSON</button>
+        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📄 Import JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        <button class="btn btn-danger" onclick="confirmReset()">🗑 Reset Data</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-title-icon">📱</div>Tentang App</div></div>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.6">
+        <strong style="color:var(--text)">Hermes AI Credit System v2.0</strong><br>
+        PWA – bisa diinstall di Android & iOS<br>
+        Semua data tersimpan di browser (localStorage)<br>
+        Tidak perlu server atau koneksi internet
+      </p>
+    </div>
+  </div>
+
+</div><!-- end main-content -->
+</div><!-- end page-wrap -->
+
+<!-- BOTTOM NAV (Mobile) -->
+<nav class="bottom-nav" id="bottomNav">
+  <div class="bnav-item active" data-tab="dashboard" onclick="switchTab('dashboard');setBnavActive('dashboard')">
+    <span class="bnav-icon">📊</span><span class="bnav-label">Dashboard</span>
+  </div>
+  <div class="bnav-item" data-tab="search" onclick="switchTab('search');setBnavActive('search')">
+    <span class="bnav-icon">🔍</span><span class="bnav-label">Produk</span>
+  </div>
+  <div class="bnav-item" data-tab="customers" onclick="switchTab('customers');setBnavActive('customers')">
+    <span class="bnav-icon">👥</span><span class="bnav-label">Nasabah</span>
+  </div>
+  <div class="bnav-item" data-tab="credit" onclick="switchTab('credit');setBnavActive('credit')">
+    <span class="bnav-icon">💰</span><span class="bnav-label">Kredit</span>
+  </div>
+  <div class="bnav-item" data-tab="transactions" onclick="switchTab('transactions');setBnavActive('transactions')">
+    <span class="bnav-icon">📈</span><span class="bnav-label">Transaksi</span>
+  </div>
+  <div class="bnav-item" data-tab="billing" onclick="switchTab('billing');setBnavActive('billing')">
+    <span class="bnav-icon">📧</span><span class="bnav-label">Tagih</span>
+  </div>
+  <div class="bnav-item" data-tab="settings" onclick="switchTab('settings');setBnavActive('settings')">
+    <span class="bnav-icon">⚙</span><span class="bnav-label">Setting</span>
+  </div>
+</nav>
+
+<!-- FAB Chatbot (Mobile) -->
+<button class="bnav-fab" id="bnavFab" onclick="toggleChatbot()">🤖</button>
+
+<!-- Desktop Chatbot Toggle -->
+<button class="chatbot-toggle-desktop" onclick="toggleChatbot()" id="chatbotToggleDesktop">🤖</button>
+
+<!-- CHATBOT WINDOW -->
+<div class="chatbot-window" id="chatbotWindow">
+  <div class="chatbot-header">
+    <div class="chatbot-avatar">🤖</div>
+    <div class="chatbot-header-info">
+      <div class="chatbot-header-name">Hermes AI</div>
+      <div class="chatbot-header-status"><span class="online-dot"></span> Online</div>
+    </div>
+    <button class="chatbot-close" onclick="toggleChatbot()">✕</button>
+  </div>
+  <div class="chatbot-messages" id="chatbotMessages"></div>
+  <div class="chatbot-input-area">
+    <input type="text" class="chatbot-input" id="chatbotInput" placeholder="Ketik pesan..." onkeydown="handleChatKeypress(event)">
+    <button class="chatbot-send" onclick="sendChat()">➤</button>
+  </div>
+  <div style="padding:0 12px 10px;display:flex;gap:5px;flex-wrap:wrap">
+    <span class="quick-reply" onclick="quickReply('Cari HP')">Cari HP</span>
+    <span class="quick-reply" onclick="quickReply('help')">Help</span>
+    <span class="quick-reply" onclick="quickReply('statistik')">Statistik</span>
+    <span class="quick-reply" onclick="quickReply('penagihan')">Penagihan</span>
+  </div>
+</div>
+
+<!-- MODAL: NASABAH -->
+<div class="modal-overlay" id="modalCustomer">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3 id="modalCustomerTitle">Tambah Nasabah</h3><button class="modal-close" onclick="closeModal('modalCustomer')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nama *</label><input type="text" class="form-input" id="custName" autocomplete="name"></div>
+        <div class="form-group"><label class="form-label">No. KTP</label><input type="text" class="form-input" id="custKtp" inputmode="numeric"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Telepon/WA *</label><input type="tel" class="form-input" id="custPhone" placeholder="08xxxxxxxxxx" inputmode="tel"></div>
+        <div class="form-group"><label class="form-label">Tgl Lahir</label><input type="date" class="form-input" id="custBirth"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Alamat *</label><textarea class="form-textarea" id="custAddress"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Pekerjaan</label><input type="text" class="form-input" id="custJob"></div>
+        <div class="form-group"><label class="form-label">Penghasilan</label><input type="text" class="form-input" id="custIncome" inputmode="numeric"></div>
+      </div>
+      <input type="hidden" id="custEditId">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalCustomer')">Batal</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: KREDIT -->
+<div class="modal-overlay" id="modalCredit">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3 id="modalCreditTitle">Buat Kredit Baru</h3><button class="modal-close" onclick="closeModal('modalCredit')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Nasabah *</label><select class="form-select" id="creditCustomer"><option value="">-- Pilih Nasabah --</option></select></div>
+      <div class="form-group"><label class="form-label">Nama Produk *</label><input type="text" class="form-input" id="creditProduct" placeholder="Nama HP / produk"></div>
+      <div class="form-group">
+        <label class="form-label">Cari Produk Katalog</label>
+        <input type="search" class="form-input" id="creditSearchProduct" placeholder="Ketik untuk cari..." oninput="searchCreditProduct()">
+        <div id="creditProductResults" style="margin-top:6px;max-height:160px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;display:none"></div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label class="form-label">Harga *</label><input type="number" class="form-input" id="creditPrice" inputmode="numeric"></div>
+        <div class="form-group"><label class="form-label">DP</label><input type="number" class="form-input" id="creditDP" inputmode="numeric"></div>
+        <div class="form-group"><label class="form-label">Bunga %</label><input type="number" class="form-input" id="creditRate" value="10" inputmode="decimal"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Tenor (Bulan)</label><select class="form-select" id="creditTenor"><option value="3">3 bulan</option><option value="6">6 bulan</option><option value="9">9 bulan</option><option value="12" selected>12 bulan</option><option value="18">18 bulan</option><option value="24">24 bulan</option></select></div>
+        <div class="form-group"><label class="form-label">Tgl Mulai</label><input type="date" class="form-input" id="creditStartDate"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Catatan</label><input type="text" class="form-input" id="creditNotes"></div>
+      <div class="calc-card"><div style="font-size:11px;color:var(--text-secondary);margin-bottom:4px">KALKULASI ANGSURAN</div><div id="creditCalc" style="font-weight:700;color:var(--primary-light);font-size:13px">Isi data kredit...</div></div>
+      <input type="hidden" id="creditEditId">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalCredit')">Batal</button>
+      <button class="btn btn-primary" onclick="saveCredit()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TRANSAKSI -->
+<div class="modal-overlay" id="modalTransaction">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3>Catat Transaksi</h3><button class="modal-close" onclick="closeModal('modalTransaction')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Kredit *</label><select class="form-select" id="transCreditId"><option value="">-- Pilih Kredit --</option></select></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Jenis</label><select class="form-select" id="transType"><option value="pembayaran">💚 Masuk (Bayar)</option><option value="penambahan">🔴 Keluar</option></select></div>
+        <div class="form-group"><label class="form-label">Jumlah *</label><input type="number" class="form-input" id="transAmount" inputmode="numeric"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Keterangan</label><input type="text" class="form-input" id="transNote"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalTransaction')">Batal</button>
+      <button class="btn btn-accent" onclick="saveTransaction()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================================
+   HERMES AI CREDIT SYSTEM v2.0 — PWA Edition
+   ============================================================ */
+
+/* ===== STORAGE ===== */
+const SK={customers:'hc_c',credits:'hc_cr',transactions:'hc_tr',settings:'hc_s',chat:'hc_chat'};
+function gd(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}}
+function sd(k,d){localStorage.setItem(k,JSON.stringify(d))}
+function gs(){var d={storeName:'Toko Kredit',storeAddress:'',storePhone:'',interestRate:10,senderName:'Admin'};try{return Object.assign({},d,JSON.parse(localStorage.getItem(SK.settings)||'{}'))}catch(e){return d}}
+
+/* ===== PRODUCTS DATA ===== */
+const P=[
+  {id:1,n:'Samsung Galaxy A05s 6/128GB',b:'samsung',p:2099000,op:2299000,s:['6.5" PLS','Snapdragon 680','50MP','5000mAh'],r:4.3,st:25},
+  {id:2,n:'Samsung Galaxy A06 5G 6/128GB',b:'samsung',p:2099000,op:2399000,s:['6.7" PLS','Dimensity 6300','5G','5000mAh'],r:4.4,st:30},
+  {id:3,n:'Samsung Galaxy A14 5G 6/128GB',b:'samsung',p:2399000,op:2599000,s:['6.6" FHD+','Exynos 1330','5G','5000mAh'],r:4.5,st:20},
+  {id:4,n:'Samsung Galaxy A15 8/128GB',b:'samsung',p:2699000,op:2899000,s:['6.5" AMOLED','Helio G99','8GB','5000mAh'],r:4.7,st:35},
+  {id:5,n:'Samsung Galaxy A16 5G 8/128GB',b:'samsung',p:2999000,op:3299000,s:['6.7" AMOLED','Dimensity 6300','5G','5000mAh'],r:4.6,st:18},
+  {id:6,n:'Samsung Galaxy A17 8/128GB',b:'samsung',p:3299000,op:3499000,s:['6.7" AMOLED','Exynos 1330','8GB','5000mAh'],r:4.8,st:12},
+  {id:7,n:'Xiaomi Redmi 13C 8/256GB',b:'xiaomi',p:2199000,op:2399000,s:['6.74" IPS','Helio G88','256GB','5000mAh'],r:4.4,st:40},
+  {id:8,n:'Xiaomi Redmi Note 14 8/256GB',b:'xiaomi',p:2799000,op:2999000,s:['6.67" AMOLED','SD 685','108MP','5000mAh'],r:4.6,st:22},
+  {id:9,n:'Xiaomi Redmi A3 4/128GB',b:'xiaomi',p:1499000,op:1699000,s:['6.71" IPS','Helio G36','128GB','5000mAh'],r:4.1,st:50},
+  {id:10,n:'realme C67 8/256GB',b:'realme',p:2499000,op:2699000,s:['6.72" AMOLED','SD 685','108MP','5000mAh'],r:4.5,st:28},
+  {id:11,n:'realme C85 6/128GB',b:'realme',p:2499000,op:2799000,s:['6.8" 144Hz','SD 685','7000mAh','IP69'],r:4.7,st:15},
+  {id:12,n:'Infinix HOT 60 Pro+ 8/256GB',b:'infinix',p:2299000,op:2499000,s:['6.78" AMOLED','Helio G99','33W','5000mAh'],r:4.4,st:20},
+  {id:13,n:'Infinix Note 40 8/256GB',b:'infinix',p:2799000,op:2999000,s:['6.78" 120Hz','Helio G99','Wireless','5000mAh'],r:4.5,st:18},
+  {id:14,n:'Motorola Moto G45 5G 8/256GB',b:'motorola',p:2899000,op:3099000,s:['6.56" 120Hz','SD 685','5G','5000mAh'],r:4.5,st:16},
+  {id:15,n:'Motorola Moto G06 8/256GB',b:'motorola',p:2199000,op:2399000,s:['6.88" 120Hz','Helio G85','256GB','5000mAh'],r:4.3,st:25},
+  {id:16,n:'Samsung Galaxy A07 6/128GB',b:'samsung',p:1899000,op:2099000,s:['6.7" PLS','Helio G99','5000mAh','IP54'],r:4.3,st:30},
+  {id:17,n:'Xiaomi POCO M6 Pro 8/256GB',b:'xiaomi',p:2599000,op:2799000,s:['6.77" 120Hz','SD 7s Gen2','67W','5110mAh'],r:4.6,st:14},
+  {id:18,n:'Infinix GT 20 Pro 8/256GB',b:'infinix',p:2999000,op:3299000,s:['6.78" 144Hz','Dimensity 8200','Gaming','5000mAh'],r:4.7,st:10}
+];
+
+/* ===== UTILITIES ===== */
+function Rp(n){return n?'Rp '+Number(n).toLocaleString('id-ID'):'Rp 0'}
+function dt(d){return d?new Date(d).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-'}
+function tdy(){return new Date().toISOString().split('T')[0]}
+function gid(){return 'HC'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).substr(2,4).toUpperCase()}
+function gcrid(){return 'KR-'+new Date().getFullYear().toString().substr(2)+String(new Date().getMonth()+1).padStart(2,'0')+'-'+Math.random().toString(36).substr(2,4).toUpperCase()}
+
+function toast(m,t){
+  t=t||'success';
+  var c=document.getElementById('toastContainer');
+  var d=document.createElement('div');d.className='toast toast-'+t;d.textContent=m;
+  c.appendChild(d);setTimeout(function(){d.style.opacity='0';d.style.transition='opacity .3s';setTimeout(function(){d.remove()},300)},3500);
+}
+
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  if(id==='modalCredit'){pcs();rcfCr()}
+  if(id==='modalTransaction'){pcsTr()}
+  // Prevent body scroll on mobile
+  document.body.style.overflow='hidden';
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow='';
+}
+
+/* ===== NAVIGATION ===== */
+function switchTab(t){
+  document.querySelectorAll('.nav-tab').forEach(function(x){x.classList.remove('active')});
+  document.querySelectorAll('.tab-content').forEach(function(x){x.classList.remove('active')});
+  var tab=document.querySelector('.nav-tab[data-tab="'+t+'"]');
+  if(tab)tab.classList.add('active');
+  document.getElementById('tab-'+t).classList.add('active');
+  // Scroll to top
+  document.getElementById('pageWrap').scrollTop=0;
+  // Render
+  if(t==='dashboard')renderDashboard();
+  else if(t==='customers')renderCustomers();
+  else if(t==='credit')renderCredits();
+  else if(t==='transactions')renderTransactions();
+  else if(t==='billing')renderBilling();
+  else if(t==='search')renderProducts();
+  else if(t==='settings')loadSettings();
+}
+
+function setBnavActive(t){
+  document.querySelectorAll('.bnav-item').forEach(function(x){x.classList.remove('active')});
+  var el=document.querySelector('.bnav-item[data-tab="'+t+'"]');
+  if(el)el.classList.add('active');
+}
+
+/* ===== CLOCK ===== */
+setInterval(function(){
+  var el=document.getElementById('headerTime');
+  if(el)el.textContent=new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+},1000);
+
+function toggleFullscreen(){
+  document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(function(){});
+}
+
+/* ===== PRODUCTS ===== */
+var cf='all';
+function setFilter(f){
+  cf=f;
+  document.querySelectorAll('.filter-chip').forEach(function(c){
+    c.classList.toggle('active',c.dataset.filter===f);
+  });
+  filterProducts();
+}
+function filterProducts(){
+  var q=(document.getElementById('searchInput')||{}).value||'';q=q.toLowerCase();
+  var fl=P.filter(function(x){
+    var mq=!q||x.n.toLowerCase().includes(q)||x.b.toLowerCase().includes(q);
+    var mf=true;
+    if(cf==='samsung')mf=x.b==='samsung';
+    else if(cf==='xiaomi')mf=x.b==='xiaomi';
+    else if(cf==='realme')mf=x.b==='realme';
+    else if(cf==='infinix')mf=x.b==='infinix';
+    else if(cf==='motorola')mf=x.b==='motorola';
+    else if(cf==='2juta')mf=x.p<2e6;
+    else if(cf==='2-3juta')mf=x.p>=2e6&&x.p<=3e6;
+    else if(cf==='5g')mf=x.s.some(function(s){return s.includes('5G')});
+    else if(cf==='gaming')mf=x.s.some(function(s){return s.toLowerCase().includes('gaming')||s.includes('144Hz')||s.includes('120Hz')});
+    return mq&&mf;
+  });
+  var g=document.getElementById('productGrid'),e=document.getElementById('emptySearch');
+  if(!fl.length){g.innerHTML='';e.style.display='block';return;}
+  e.style.display='none';
+  g.innerHTML=fl.map(function(x){
+    var stars='★'.repeat(Math.floor(x.r))+'☆'.repeat(5-Math.floor(x.r));
+    return '<div class="product-card" onclick="sp('+x.id+')">'+
+      '<span class="product-badge badge-'+x.b+'">'+x.b.toUpperCase()+'</span>'+
+      '<div class="product-brand">'+x.b+'</div>'+
+      '<div class="product-name">'+x.n+'</div>'+
+      '<div class="product-price">'+Rp(x.p)+' <span class="product-price-original">'+Rp(x.op)+'</span></div>'+
+      '<div class="product-specs">'+x.s.map(function(s){return '<span class="spec-tag">'+s+'</span>'}).join('')+'</div>'+
+      '<div class="product-rating">'+stars+' ('+x.r+')</div>'+
+      '<div class="product-stock">✅ Stok: '+x.st+'</div>'+
+      '<div class="product-actions"><button class="btn btn-primary btn-sm btn-block" onclick="event.stopPropagation();sp('+x.id+')">Pilih untuk Kredit</button></div>'+
+      '</div>';
+  }).join('');
+}
+function renderProducts(){filterProducts()}
+function sp(id){
+  var x=P.find(function(y){return y.id===id});if(!x)return;
+  switchTab('credit');setBnavActive('credit');
+  setTimeout(function(){
+    openModal('modalCredit');
+    document.getElementById('creditProduct').value=x.n;
+    document.getElementById('creditPrice').value=x.p;
+    calcAn();
+  },100);
+  toast('Produk "'+x.n+'" dipilih','info');
+}
+
+/* ===== CUSTOMERS ===== */
+function renderCustomers(){
+  var cs=gd(SK.customers);
+  var sq=(document.getElementById('searchCustomer')||{}).value||'';sq=sq.toLowerCase();
+  var fl=cs.filter(function(c){return !sq||c.name.toLowerCase().includes(sq)||(c.ktp||'').includes(sq)||(c.phone||'').includes(sq)});
+  var tb=document.getElementById('tblCustomers'),em=document.getElementById('emptyCustomers');
+  if(!fl.length){tb.innerHTML='';em.style.display='block';return;}
+  em.style.display='none';
+  tb.innerHTML=fl.map(function(c,i){
+    return '<tr>'+
+      '<td>'+(i+1)+'</td>'+
+      '<td><strong>'+c.name+'</strong></td>'+
+      '<td>'+(c.phone||'-')+'</td>'+
+      '<td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(c.address||'-')+'</td>'+
+      '<td style="white-space:nowrap">'+
+        '<button class="btn btn-outline btn-sm" onclick="ec(\''+c.id+'\')">Edit</button> '+
+        '<button class="btn btn-danger btn-sm" onclick="dc(\''+c.id+'\')">Hapus</button>'+
+      '</td></tr>';
+  }).join('');
+}
+function filterCustomers(){renderCustomers()}
+function saveCustomer(){
+  var n=document.getElementById('custName').value.trim(),
+      k=document.getElementById('custKtp').value.trim(),
+      ph=document.getElementById('custPhone').value.trim(),
+      ad=document.getElementById('custAddress').value.trim(),
+      eid=document.getElementById('custEditId').value;
+  if(!n||!ph||!ad){toast('Lengkapi field wajib (*)','error');return}
+  var cs=gd(SK.customers);
+  if(eid){
+    var i=cs.findIndex(function(c){return c.id===eid});
+    if(i>=0)cs[i]=Object.assign({},cs[i],{name:n,ktp:k,phone:ph,address:ad,birth:document.getElementById('custBirth').value,job:document.getElementById('custJob').value.trim(),income:document.getElementById('custIncome').value});
+    toast('Nasabah diperbarui','success');
+  }else{
+    cs.push({id:gid(),name:n,ktp:k,phone:ph,address:ad,birth:document.getElementById('custBirth').value,job:document.getElementById('custJob').value.trim(),income:document.getElementById('custIncome').value,dt:new Date().toISOString()});
+    toast('Nasabah ditambahkan','success');
+  }
+  sd(SK.customers,cs);closeModal('modalCustomer');rcf();renderCustomers();
+}
+function ec(id){
+  var c=gd(SK.customers).find(function(x){return x.id===id});if(!c)return;
+  document.getElementById('custEditId').value=c.id;
+  document.getElementById('custName').value=c.name||'';
+  document.getElementById('custKtp').value=c.ktp||'';
+  document.getElementById('custPhone').value=c.phone||'';
+  document.getElementById('custAddress').value=c.address||'';
+  document.getElementById('custBirth').value=c.birth||'';
+  document.getElementById('custJob').value=c.job||'';
+  document.getElementById('custIncome').value=c.income||'';
+  document.getElementById('modalCustomerTitle').textContent='Edit Nasabah';
+  openModal('modalCustomer');
+}
+function dc(id){
+  if(!confirm('Hapus nasabah ini beserta kredit terkait?'))return;
+  sd(SK.customers,gd(SK.customers).filter(function(c){return c.id!==id}));
+  sd(SK.credits,gd(SK.credits).filter(function(c){return c.customerId!==id}));
+  toast('Nasabah dihapus','success');renderCustomers();
+}
+function rcf(){
+  ['custEditId','custName','custKtp','custPhone','custAddress','custBirth','custJob','custIncome'].forEach(function(i){
+    var el=document.getElementById(i);if(el)el.value='';
+  });
+  document.getElementById('modalCustomerTitle').textContent='Tambah Nasabah';
+}
+
+/* ===== CREDITS ===== */
+function renderCredits(){
+  var cr=gd(SK.credits),cu=gd(SK.customers),
+      tb=document.getElementById('tblCredit'),
+      em=document.getElementById('emptyCredit');
+  if(!cr.length){tb.innerHTML='';em.style.display='block';return}
+  em.style.display='none';
+  tb.innerHTML=cr.map(function(c){
+    var u=cu.find(function(x){return x.id===c.customerId});
+    var bu=(c.price-c.dp)*(c.rate/100),tot=(c.price-c.dp)+bu;
+    var si=Math.max(0,tot-(c.tp||0));
+    var sc=c.status==='lunas'?'status-lunas':(c.status==='jatuh-tempo'?'status-jatuh-tempo':'status-belunas');
+    var st=c.status==='lunas'?'Lunas':(c.status==='jatuh-tempo'?'Jatuh Tempo':'Belum Lunas');
+    return '<tr>'+
+      '<td><strong>'+c.cn+'</strong></td>'+
+      '<td>'+(u?u.name:'-')+'</td>'+
+      '<td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(c.prod||c.product||'-')+'</td>'+
+      '<td>'+Rp(c.price)+'</td>'+
+      '<td style="'+(si>0?'color:var(--danger)':'color:var(--success)')+'">'+Rp(si)+'</td>'+
+      '<td><span class="status '+sc+'">'+st+'</span></td>'+
+      '<td style="white-space:nowrap">'+
+        '<button class="btn btn-accent btn-sm" onclick="bayar(\''+c.id+'\')">💸 Bayar</button> '+
+        '<button class="btn btn-danger btn-sm" onclick="delCr(\''+c.id+'\')">Hapus</button>'+
+      '</td></tr>';
+  }).join('');
+}
+function pcs(){
+  document.getElementById('creditCustomer').innerHTML='<option value="">-- Pilih Nasabah --</option>'+
+    gd(SK.customers).map(function(c){return '<option value="'+c.id+'">'+c.name+' ('+c.phone+')</option>'}).join('');
+}
+function calcAn(){
+  var pr=Number(document.getElementById('creditPrice').value)||0,
+      dp=Number(document.getElementById('creditDP').value)||0,
+      rt=Number(document.getElementById('creditRate').value)||0,
+      tn=Number(document.getElementById('creditTenor').value)||12;
+  var si=pr-dp,bu=si*(rt/100),tot=si+bu,an=tn?tot/tn:0;
+  document.getElementById('creditCalc').innerHTML=
+    'Sisa: '+Rp(si)+' | Bunga '+rt+'%: '+Rp(Math.round(bu))+'<br>'+
+    'Total: <strong>'+Rp(Math.round(tot))+'</strong> &nbsp;|&nbsp; '+
+    '/bulan: <strong style="color:var(--accent)">'+Rp(Math.round(an))+'</strong>';
+}
+['creditPrice','creditDP','creditRate','creditTenor'].forEach(function(id){
+  document.addEventListener('input',function(e){if(e.target.id===id)calcAn()});
+});
+function searchCreditProduct(){
+  var q=document.getElementById('creditSearchProduct').value.toLowerCase(),
+      r=document.getElementById('creditProductResults');
+  if(q.length<2){r.style.display='none';return}
+  var m=P.filter(function(x){return x.n.toLowerCase().includes(q)||x.b.toLowerCase().includes(q)});
+  if(!m.length){r.style.display='none';return}
+  r.style.display='block';
+  r.innerHTML=m.map(function(x){
+    return '<div style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border);font-size:13px;transition:background .15s" onmousedown="pickCrP('+x.id+')" ontouchstart="pickCrP('+x.id+')">'+
+      '<strong>'+x.n+'</strong><br><span style="color:var(--primary-light)">'+Rp(x.p)+'</span></div>';
+  }).join('');
+}
+function pickCrP(id){
+  var x=P.find(function(y){return y.id===id});if(!x)return;
+  document.getElementById('creditProduct').value=x.n;
+  document.getElementById('creditPrice').value=x.p;
+  document.getElementById('creditSearchProduct').value=x.n;
+  document.getElementById('creditProductResults').style.display='none';
+  calcAn();
+}
+function saveCredit(){
+  var ci=document.getElementById('creditCustomer').value,
+      pr=document.getElementById('creditProduct').value.trim(),
+      pri=Number(document.getElementById('creditPrice').value)||0,
+      dp=Number(document.getElementById('creditDP').value)||0,
+      rt=Number(document.getElementById('creditRate').value)||0,
+      tn=Number(document.getElementById('creditTenor').value)||12,
+      sd2=document.getElementById('creditStartDate').value,
+      nt=document.getElementById('creditNotes').value.trim(),
+      eid=document.getElementById('creditEditId').value;
+  if(!ci||!pr||pri<=0){toast('Lengkapi nasabah, produk, dan harga!','error');return}
+  var cr=gd(SK.credits);
+  if(eid){
+    var i=cr.findIndex(function(c){return c.id===eid});
+    if(i>=0)cr[i]=Object.assign({},cr[i],{customerId:ci,prod:pr,product:pr,price:pri,dp:dp,rate:rt,tenor:tn,startDate:sd2||cr[i].startDate,notes:nt});
+    toast('Kredit diperbarui','success');
+  }else{
+    cr.push({id:gid(),cn:gcrid(),customerId:ci,prod:pr,product:pr,price:pri,dp:dp,rate:rt,tenor:tn,startDate:sd2||tdy(),tp:0,status:'aktif',notes:nt,dt:new Date().toISOString()});
+    toast('Kredit berhasil dibuat! 🎉','success');
+  }
+  sd(SK.credits,cr);closeModal('modalCredit');rcfCr();renderCredits();renderDashboard();
+}
+function rcfCr(){
+  ['creditEditId','creditProduct','creditSearchProduct','creditNotes'].forEach(function(i){var el=document.getElementById(i);if(el)el.value=''});
+  document.getElementById('creditCustomer').value='';
+  document.getElementById('creditPrice').value='';
+  document.getElementById('creditDP').value='';
+  document.getElementById('creditRate').value='10';
+  document.getElementById('creditTenor').value='12';
+  document.getElementById('creditStartDate').value=tdy();
+  document.getElementById('creditProductResults').style.display='none';
+  document.getElementById('creditCalc').innerHTML='Isi data kredit...';
+  document.getElementById('modalCreditTitle').textContent='Buat Kredit Baru';
+  document.getElementById('creditEditId').value='';
+}
+function bayar(id){
+  var cr=gd(SK.credits).find(function(c){return c.id===id});if(!cr)return;
+  var bu=(cr.price-cr.dp)*(cr.rate/100),tot=(cr.price-cr.dp)+bu,an=tot/cr.tenor,si=Math.max(0,tot-(cr.tp||0));
+  var b=prompt('📱 Pembayaran Kredit\nAngsuran/bulan: '+Rp(Math.round(an))+'\nSisa hutang: '+Rp(Math.round(si))+'\n\nMasukkan jumlah bayar:',Math.round(an));
+  if(!b)return;
+  var bn=Number(String(b).replace(/[^0-9]/g,''));
+  if(isNaN(bn)||bn<=0){toast('Jumlah tidak valid','error');return}
+  var credits=gd(SK.credits),idx=credits.findIndex(function(c){return c.id===id});
+  credits[idx].tp=(credits[idx].tp||0)+bn;
+  if(credits[idx].tp>=tot)credits[idx].status='lunas';
+  sd(SK.credits,credits);
+  var tr=gd(SK.transactions);
+  tr.push({id:gid(),creditId:cr.id,customerId:cr.customerId,type:'pembayaran',amount:bn,dt:new Date().toISOString(),note:'Bayar '+cr.cn});
+  sd(SK.transactions,tr);
+  toast('Pembayaran '+Rp(bn)+' dicatat ✅','success');
+  renderCredits();renderDashboard();
+}
+function delCr(id){
+  if(!confirm('Hapus data kredit ini?'))return;
+  sd(SK.credits,gd(SK.credits).filter(function(c){return c.id!==id}));
+  toast('Kredit dihapus','success');renderCredits();renderDashboard();
+}
+
+/* ===== TRANSACTIONS ===== */
+function renderTransactions(){
+  var tr=gd(SK.transactions),cu=gd(SK.customers),cr=gd(SK.credits),
+      tb=document.getElementById('tblTransactions'),em=document.getElementById('emptyTransactions');
+  var s=tr.slice().sort(function(a,b){return new Date(b.dt)-new Date(a.dt)});
+  if(!s.length){tb.innerHTML='';em.style.display='block';return}
+  em.style.display='none';
+  tb.innerHTML=s.map(function(t){
+    var u=cu.find(function(c){return c.id===t.customerId});
+    var k=cr.find(function(c){return c.id===t.creditId});
+    var clr=t.type==='pembayaran'?'var(--success)':'var(--danger)';
+    var d=new Date(t.dt);
+    var ds=d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+    return '<tr>'+
+      '<td style="white-space:nowrap">'+ds+'</td>'+
+      '<td>'+(k?k.cn:'-')+'</td>'+
+      '<td>'+(u?u.name:'-')+'</td>'+
+      '<td style="color:'+clr+'">'+t.type+'</td>'+
+      '<td style="color:'+clr+';font-weight:700">'+(t.type==='pembayaran'?'- ':'+ ')+Rp(t.amount)+'</td>'+
+      '<td>'+(t.note||'-')+'</td>'+
+      '<td><button class="btn btn-danger btn-sm" onclick="delTr(\''+t.id+'\')">✕</button></td></tr>';
+  }).join('');
+}
+function pcsTr(){
+  document.getElementById('transCreditId').innerHTML='<option value="">-- Pilih Kredit --</option>'+
+    gd(SK.credits).filter(function(c){return c.status!=='lunas'}).map(function(c){
+      var cu=gd(SK.customers).find(function(x){return x.id===c.customerId});
+      return '<option value="'+c.id+'">'+c.cn+' - '+(cu?cu.name:'-')+'</option>';
+    }).join('');
+}
+function saveTransaction(){
+  var ci=document.getElementById('transCreditId').value,
+      tp=document.getElementById('transType').value,
+      am=Number(document.getElementById('transAmount').value)||0,
+      nt=document.getElementById('transNote').value.trim();
+  if(!ci||am<=0){toast('Pilih kredit & masukkan jumlah','error');return}
+  var cr=gd(SK.credits).find(function(c){return c.id===ci});if(!cr)return;
+  if(tp==='pembayaran'){
+    var bu=(cr.price-cr.dp)*(cr.rate/100),tot=(cr.price-cr.dp)+bu;
+    var credits=gd(SK.credits),idx=credits.findIndex(function(c){return c.id===ci});
+    credits[idx].tp=(credits[idx].tp||0)+am;
+    if(credits[idx].tp>=tot)credits[idx].status='lunas';
+    sd(SK.credits,credits);
+  }
+  var tr=gd(SK.transactions);
+  tr.push({id:gid(),creditId:ci,customerId:cr.customerId,type:tp,amount:am,dt:new Date().toISOString(),note:nt});
+  sd(SK.transactions,tr);
+  toast('Transaksi dicatat','success');
+  closeModal('modalTransaction');
+  document.getElementById('transCreditId').value='';
+  document.getElementById('transAmount').value='';
+  document.getElementById('transNote').value='';
+  renderTransactions();renderDashboard();
+}
+function delTr(id){
+  if(!confirm('Hapus transaksi?'))return;
+  sd(SK.transactions,gd(SK.transactions).filter(function(t){return t.id!==id}));
+  toast('Dihapus','success');renderTransactions();
+}
+
+/* ===== BILLING ===== */
+function renderBilling(){
+  var cr=gd(SK.credits),cu=gd(SK.customers);
+  var aktif=cr.filter(function(c){return c.status!=='lunas'});
+  var el=document.getElementById('billingList'),em=document.getElementById('emptyBilling');
+  if(!aktif.length){el.innerHTML='';em.style.display='block';return}
+  em.style.display='none';
+  el.innerHTML=aktif.map(function(c){
+    var u=cu.find(function(x){return x.id===c.customerId});
+    var bu=(c.price-c.dp)*(c.rate/100),tot=(c.price-c.dp)+bu,an=tot/c.tenor;
+    var si=Math.max(0,tot-(c.tp||0));
+    var sd2=new Date(c.startDate),dd=new Date(sd2);
+    dd.setMonth(dd.getMonth()+c.tenor);
+    return '<div class="billing-card">'+
+      '<div class="billing-info">'+
+        '<div class="billing-name">'+(u?u.name:'?')+'</div>'+
+        '<div class="billing-detail">'+c.cn+' | '+(c.prod||c.product||'-')+'</div>'+
+        '<div class="billing-detail">Sisa: <strong style="color:var(--danger)">'+Rp(Math.round(si))+'</strong> | Angsuran: '+Rp(Math.round(an))+'</div>'+
+        '<div class="billing-detail">Tempo: '+dt(dd)+'</div>'+
+      '</div>'+
+      '<button class="btn btn-wa btn-sm" onclick="kirimWa(\''+c.id+'\')" style="flex-shrink:0">📲 WA</button>'+
+    '</div>';
+  }).join('');
+}
+function kirimWa(cid){
+  var c=gd(SK.credits).find(function(x){return x.id===cid});if(!c)return;
+  var u=gd(SK.customers).find(function(x){return x.id===c.customerId});
+  var tpl=document.getElementById('billingTemplate').value;
+  var bu=(c.price-c.dp)*(c.rate/100),tot=(c.price-c.dp)+bu,si=Math.max(0,tot-(c.tp||0));
+  var sd2=new Date(c.startDate),dd=new Date(sd2);dd.setMonth(dd.getMonth()+c.tenor);
+  var msg=tpl
+    .replace(/\{\{NAMA\}\}/g,u?u.name:'-')
+    .replace(/\{\{NO_KREDIT\}\}/g,c.cn)
+    .replace(/\{\{PRODUK\}\}/g,c.prod||c.product||'-')
+    .replace(/\{\{SISA\}\}/g,Rp(Math.round(si)))
+    .replace(/\{\{TANGGAL_TEMPO\}\}/g,dt(dd))
+    .replace(/\{\{NAMA_PENGIRIM\}\}/g,document.getElementById('billingSenderName').value)
+    .replace(/\{\{NAMA_TOKO\}\}/g,document.getElementById('billingStoreName').value);
+  var ph=u?(u.phone||'').replace(/[^0-9]/g,''):'';
+  if(ph.startsWith('0'))ph='62'+ph.slice(1);
+  var url='https://wa.me/'+(ph||'')+('?text='+encodeURIComponent(msg));
+  window.open(url,'_blank');
+}
+function kirimSemuaPenagihan(){
+  var cr=gd(SK.credits).filter(function(c){return c.status!=='lunas'});
+  if(!cr.length){toast('Tidak ada tagihan aktif','info');return}
+  cr.forEach(function(c,i){setTimeout(function(){kirimWa(c.id)},i*500)});
+}
+
+/* ===== DASHBOARD ===== */
+function renderDashboard(){
+  var cu=gd(SK.customers),cr=gd(SK.credits),tr=gd(SK.transactions);
+  document.getElementById('statCustomers').textContent=cu.length;
+  var ac=cr.filter(function(c){return c.status!=='lunas'}),
+      at=ac.reduce(function(s,c){var bu=(c.price-c.dp)*(c.rate/100);return s+Math.max(0,(c.price-c.dp)+bu-(c.tp||0))},0);
+  document.getElementById('statActive').textContent=ac.length;
+  document.getElementById('statActiveNilai').textContent=Rp(Math.round(at));
+  var lc=cr.filter(function(c){return c.status==='lunas'}),lt=lc.reduce(function(s,c){return s+c.price},0);
+  document.getElementById('statLunas').textContent=lc.length;
+  document.getElementById('statLunasNilai').textContent=Rp(lt);
+  var ds=[];
+  cr.forEach(function(c){
+    if(c.status==='lunas')return;
+    var sd2=new Date(c.startDate),dd=new Date(sd2);
+    dd.setMonth(dd.getMonth()+c.tenor);
+    var dl=Math.ceil((dd-new Date())/(864e5));
+    if(dl<=7)ds.push({c:c,dl:dl,dd:dd});
+  });
+  var dt2=ds.reduce(function(s,d){var b=(d.c.price-d.c.dp)*(d.c.rate/100);return s+Math.max(0,(d.c.price-d.c.dp)+b-(d.c.tp||0))},0);
+  document.getElementById('statJatuhTempo').textContent=ds.length;
+  document.getElementById('statJatuhNilai').textContent=Rp(Math.round(dt2));
+  document.getElementById('statBelum').textContent=ac.length;
+  document.getElementById('statBelumNilai').textContent=Rp(Math.round(at));
+
+  // Recent transactions
+  var recent=tr.slice().sort(function(a,b){return new Date(b.dt)-new Date(a.dt)}).slice(0,8);
+  var tb=document.getElementById('tblRecentTransactions'),em=document.getElementById('emptyRecent');
+  if(!recent.length){tb.innerHTML='';em.style.display='block'}
+  else{
+    em.style.display='none';
+    tb.innerHTML=recent.map(function(t){
+      var u=cu.find(function(c){return c.id===t.customerId});
+      var clr=t.type==='pembayaran'?'var(--success)':'var(--danger)';
+      var d=new Date(t.dt),ds2=d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+      return '<tr><td style="white-space:nowrap">'+ds2+'</td><td>'+(u?u.name:'-')+'</td>'+
+        '<td style="color:'+clr+'">'+t.type+'</td>'+
+        '<td style="color:'+clr+';font-weight:700">'+(t.type==='pembayaran'?'-':'+')+' '+Rp(t.amount)+'</td></tr>';
+    }).join('');
+  }
+
+  // Due soon
+  var tb2=document.getElementById('tblDueSoon'),em2=document.getElementById('emptyDueSoon');
+  if(!ds.length){tb2.innerHTML='';em2.style.display='block'}
+  else{
+    em2.style.display='none';
+    tb2.innerHTML=ds.map(function(d){
+      var u=cu.find(function(c){return c.id===d.c.customerId});
+      var bu=(d.c.price-d.c.dp)*(d.c.rate/100),an=((d.c.price-d.c.dp)+bu)/d.c.tenor;
+      var urg=d.dl<=2?'color:var(--danger);font-weight:700':'';
+      return '<tr><td style="'+urg+'">'+(u?u.name:'-')+'</td><td>'+d.c.cn+'</td>'+
+        '<td style="'+urg+'">'+dt(d.dd)+'</td><td>'+Rp(Math.round(an))+'</td>'+
+        '<td><button class="btn btn-wa btn-sm" onclick="kirimWa(\''+d.c.id+'\')">WA</button></td></tr>';
+    }).join('');
+  }
+}
+
+/* ===== CHATBOT ===== */
+var chatOpen=false;
+function toggleChatbot(){
+  chatOpen=!chatOpen;
+  var w=document.getElementById('chatbotWindow');
+  w.classList.toggle('open',chatOpen);
+  if(chatOpen){initChatbot();document.getElementById('chatbotInput').focus()}
+}
+function initChatbot(){
+  var m=document.getElementById('chatbotMessages');
+  if(m.children.length===0)addBot('Halo! Saya Hermes AI 🤖\nKetik <b>"help"</b> untuk melihat fitur yang tersedia.');
+}
+function addBot(t){
+  var m=document.getElementById('chatbotMessages');
+  var d=document.createElement('div');d.className='chat-msg bot';
+  d.innerHTML=t+'<div class="chat-msg-time">'+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'</div>';
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+function addUser(t){
+  var m=document.getElementById('chatbotMessages');
+  var d=document.createElement('div');d.className='chat-msg user';
+  d.innerHTML=t+'<div class="chat-msg-time">'+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'</div>';
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+  var ch=gd(SK.chat);ch.push({r:'u',c:t,dt:new Date().toISOString()});
+  if(ch.length>100)ch.splice(0,ch.length-100);sd(SK.chat,ch);
+}
+function sendChat(){
+  var inp=document.getElementById('chatbotInput'),t=inp.value.trim();if(!t)return;
+  addUser(t);inp.value='';
+  var m=document.getElementById('chatbotMessages');
+  var d=document.createElement('div');d.className='chat-msg bot';
+  d.innerHTML='<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+  setTimeout(function(){d.remove();addBot(processChat(t))},600+Math.random()*600);
+}
+function handleChatKeypress(e){if(e.key==='Enter')sendChat()}
+function quickReply(t){document.getElementById('chatbotInput').value=t;sendChat()}
+function processChat(t){
+  var l=t.toLowerCase();
+  if(/^(hi|hai|halo|hello|pagi|siang|sore|malam)/.test(l))return 'Halo! Saya siap membantu 😊\nKetik <b>"help"</b> untuk melihat semua fitur.';
+  if(/help|bantuan|fitur|bisa apa/.test(l))return 'Fitur Hermes AI:<br>1. <b>Cari HP</b> — ketik "cari samsung"<br>2. <b>Statistik</b> — ketik "statistik"<br>3. <b>Kredit</b> — ketik "kredit"<br>4. <b>Penagihan WA</b> — ketik "penagihan"<br>5. <b>Produk 5G</b> — ketik "5g"';
+  if(/cari|search|hp|smartphone|produk/.test(l)){
+    if(/samsung/.test(l))return 'Samsung tersedia:<br>• A05s — '+Rp(2099000)+'<br>• A06 5G — '+Rp(2099000)+'<br>• A14 5G — '+Rp(2399000)+'<br>• A15 — '+Rp(2699000)+'<br>• A16 5G — '+Rp(2999000);
+    if(/xiaomi/.test(l))return 'Xiaomi tersedia:<br>• Redmi A3 — '+Rp(1499000)+'<br>• Redmi 13C — '+Rp(2199000)+'<br>• Moto G06 — '+Rp(2199000)+'<br>• POCO M6 Pro — '+Rp(2599000)+'<br>• Redmi Note 14 — '+Rp(2799000);
+    if(/5g/.test(l))return 'HP 5G tersedia: Samsung A06, A14, A16, A17 | Motorola G45 | Buka tab Produk untuk lengkap 📱';
+    return '18 produk tersedia! Buka tab <b>🔍 Produk</b> atau filter berdasarkan brand/harga.';
+  }
+  if(/statistik|total|jumlah|data/.test(l)){
+    var cd=gd(SK.customers).length,cr=gd(SK.credits),
+        ac=cr.filter(function(c){return c.status!=='lunas'}).length,
+        lc=cr.filter(function(c){return c.status==='lunas'}).length;
+    return '📊 Statistik terkini:<br>• Nasabah: <b>'+cd+'</b><br>• Kredit Aktif: <b>'+ac+'</b><br>• Kredit Lunas: <b>'+lc+'</b><br>• Total Kredit: <b>'+cr.length+'</b>';
+  }
+  if(/kredit|cicilan|pinjam|buat/.test(l))return '💰 Buat kredit:<br>1. Daftarkan nasabah dulu di tab <b>👥 Nasabah</b><br>2. Buka tab <b>💰 Kredit</b><br>3. Tap "+ Buat Kredit"<br>4. Isi data & simpan!';
+  if(/tagih|wa|whatsapp|penagihan|kirim/.test(l))return '📧 Kirim tagihan WA:<br>1. Buka tab <b>📧 Penagihan</b><br>2. Edit template pesan jika perlu<br>3. Tap tombol 📲 WA di masing-masing nasabah<br>4. WhatsApp akan terbuka otomatis!';
+  if(/install|pwa|app|aplikasi/.test(l))return '📱 Hermes AI bisa diinstall! Tap tombol <b>Install</b> di banner atas, atau di menu browser → "Add to Home Screen"';
+  return 'Terima kasih! Ketik <b>"help"</b> untuk melihat semua yang bisa saya bantu 😊';
+}
+
+/* ===== SETTINGS ===== */
+function loadSettings(){
+  var s=gs();
+  document.getElementById('setStoreName').value=s.storeName||'';
+  document.getElementById('setStoreAddress').value=s.storeAddress||'';
+  document.getElementById('setStorePhone').value=s.storePhone||'';
+  document.getElementById('setInterestRate').value=s.interestRate||10;
+  document.getElementById('billingSenderName').value=s.senderName||'Admin';
+  document.getElementById('billingStoreName').value=s.storeName||'Toko Kredit';
+  if(s.bt)document.getElementById('billingTemplate').value=s.bt;
+}
+function saveSettings(){
+  var s={
+    storeName:document.getElementById('setStoreName').value.trim(),
+    storeAddress:document.getElementById('setStoreAddress').value.trim(),
+    storePhone:document.getElementById('setStorePhone').value.trim(),
+    interestRate:Number(document.getElementById('setInterestRate').value)||10,
+    senderName:document.getElementById('billingSenderName').value.trim(),
+    bt:document.getElementById('billingTemplate').value
+  };
+  sd(SK.settings,s);toast('Pengaturan disimpan ✅','success');
+}
+
+/* ===== EXPORT/IMPORT ===== */
+function exportData(){
+  var d={customers:gd(SK.customers),credits:gd(SK.credits),transactions:gd(SK.transactions),settings:gs(),exportedAt:new Date().toISOString()};
+  var blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  var u=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=u;a.download='hermes-backup-'+tdy()+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(u);toast('Backup berhasil didownload 💾','success');
+}
+function importData(e){
+  var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(ev){
+    try{
+      var d=JSON.parse(ev.target.result);
+      if(d.customers)sd(SK.customers,d.customers);
+      if(d.credits)sd(SK.credits,d.credits);
+      if(d.transactions)sd(SK.transactions,d.transactions);
+      if(d.settings)sd(SK.settings,JSON.stringify(d.settings));
+      toast('Data berhasil di-import ✅','success');
+      renderDashboard();renderCustomers();renderCredits();renderTransactions();renderBilling();loadSettings();
+    }catch(er){toast('File tidak valid!','error')}
+  };
+  r.readAsText(f);e.target.value='';
+}
+function confirmReset(){
+  if(!confirm('⚠️ Hapus SEMUA data?\nTindakan ini tidak bisa dibatalkan!'))return;
+  if(!confirm('Konfirmasi terakhir: Yakin hapus semua data?'))return;
+  Object.values(SK).forEach(function(k){localStorage.removeItem(k)});
+  toast('Data dihapus','warning');setTimeout(function(){location.reload()},1500);
+}
+
+/* ===== PWA: SERVICE WORKER ===== */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js').then(function(r){
+      console.log('[SW] Registered:',r.scope);
+    }).catch(function(e){
+      console.log('[SW] Failed:',e);
+    });
+  });
+}
+
+/* ===== PWA: INSTALL PROMPT ===== */
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('installBanner').classList.add('show');
+});
+document.getElementById('btnInstall').addEventListener('click',function(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(r){
+    if(r.outcome==='accepted')toast('Hermes AI berhasil diinstall! 🎉','success');
+    deferredPrompt=null;
+    document.getElementById('installBanner').classList.remove('show');
+  });
+});
+window.addEventListener('appinstalled',function(){
+  document.getElementById('installBanner').classList.remove('show');
+  toast('App terinstall! Cek layar utama HP kamu 📱','success');
+});
+function dismissInstall(){
+  document.getElementById('installBanner').classList.remove('show');
+}
+
+/* ===== MODAL CLOSE ON OVERLAY TAP ===== */
+document.querySelectorAll('.modal-overlay').forEach(function(o){
+  o.addEventListener('click',function(e){
+    if(e.target===this){closeModal(this.id);}
+  });
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    document.querySelectorAll('.modal-overlay.open').forEach(function(m){closeModal(m.id)});
+    if(chatOpen)toggleChatbot();
+  }
+});
+
+/* ===== SWIPE TO CLOSE MODAL (mobile) ===== */
+var touchStartY=0;
+document.querySelectorAll('.modal').forEach(function(m){
+  m.addEventListener('touchstart',function(e){touchStartY=e.touches[0].clientY},{ passive:true });
+  m.addEventListener('touchend',function(e){
+    var diff=e.changedTouches[0].clientY-touchStartY;
+    if(diff>80){var overlay=m.closest('.modal-overlay');if(overlay)closeModal(overlay.id);}
+  });
+});
+
+/* ===== INIT ===== */
+document.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('creditStartDate').value=tdy();
+  renderDashboard();renderProducts();
+  loadSettings();
+  console.log('%c Hermes AI Credit System v2.0 — PWA ','background:linear-gradient(135deg,#6C5CE7,#00CEC9);color:#fff;font-size:12px;padding:6px 14px;border-radius:8px');
+});
+</script>
+</body>
+</html>
